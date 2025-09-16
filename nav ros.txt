@@ -1,0 +1,24 @@
+ros2 run twist_mux twist_mux --ros-args --params-file /home/robots/workspaces/ros-robot-recap/src/my_bot/config/twist_mux.yaml -r cmd_vel_out:=diff_cont/cmd_vel_unstamped
+
+
+ros2 launch nav2_bringup navigation_launch.py use_sim_time:=true
+
+
+ros2 launch slam_toolbox online_async_launch.py params_file := /home/robots/workspaces/ros-robot-recap/src/my_bot/config/mapper_params_online_async.yaml use_sim_time := true
+
+##map server
+ros2 run nav2_map_server map_server __ros_init_filename:=/home/robots/workspaces/ros-robot-recap/map.yaml
+
+##alternate map server 
+ros2 run nav2_map_server map_server --ros-args -p yaml_filename:=/home/robots/workspaces/ros-robot-recap/map.yaml
+
+#save serilized map
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "name: 'my_map'"
+
+##serialized pose graph
+ros2 service call /slam_toolbox/serialize_map slam_toolbox/srv/SerializePoseGraph "{filename: '/home/robots/workspaces/ros-robot-recap/map_serialized.posegraph'}"
+
+##slam toolbox save serialized map
+ros2 service call /slam_toolbox/save_map slam_toolbox/srv/SaveMap "name: 'my_map'"
+
+ 
